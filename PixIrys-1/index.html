@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>PixIrys - Decentralized Image Platform</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>"
+        />
+        <link rel="stylesheet" href="style.css" />
+        <script src="https://cdn.jsdelivr.net/npm/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.10.0/ethers.umd.min.js"></script>
+    </head>
+    <body>
+        <div class="container">
+            <header class="header">
+                <div class="logo">PixIrys</div>
+                <div class="wallet-section">
+                    <div
+                        class="wallet-info"
+                        id="walletInfo"
+                        style="display: none"
+                    >
+                        <div class="wallet-balance" id="walletBalance">
+                            0 MATIC
+                        </div>
+                        <div class="wallet-address" id="walletAddress"></div>
+                        <div class="wallet-status">
+                            <div class="status-dot"></div>
+                            <span>Connected</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="connectWallet">
+                        <svg
+                            class="btn-icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                        >
+                            <rect
+                                x="2"
+                                y="3"
+                                width="20"
+                                height="14"
+                                rx="2"
+                                ry="2"
+                            />
+                            <line x1="8" y1="21" x2="16" y2="21" />
+                            <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
+                        Connect Wallet
+                    </button>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="upload-section">
+                    <h2 class="section-title">
+                        <span>📤</span>
+                        Upload Image
+                    </h2>
+                    <div class="upload-area" id="uploadArea">
+                        <span class="upload-icon">📷</span>
+                        <div class="upload-text">
+                            Click or drag & drop your image here
+                        </div>
+                        <div class="upload-subtext">
+                            Supports JPG, PNG, GIF up to 10MB
+                        </div>
+                    </div>
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept="image/*"
+                        style="display: none"
+                    />
+
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label class="form-label" for="imageTitle"
+                                >Image Title *</label
+                            >
+                            <input
+                                type="text"
+                                id="imageTitle"
+                                class="form-input"
+                                required
+                                placeholder="Enter a catchy title..."
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="imageDescription"
+                                >Description</label
+                            >
+                            <textarea
+                                id="imageDescription"
+                                class="form-input"
+                                rows="3"
+                                placeholder="Tell us about your image... (optional)"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="twitterUsername"
+                                >Twitter Username</label
+                            >
+                            <input
+                                type="text"
+                                id="twitterUsername"
+                                class="form-input"
+                                placeholder="@username (optional)"
+                            />
+                        </div>
+
+                        <div
+                            class="fee-info"
+                            id="feeInfo"
+                            style="display: none"
+                        >
+                            <div
+                                style="
+                                    display: flex;
+                                    justify-content: space-between;
+                                    align-items: center;
+                                    margin-bottom: 8px;
+                                "
+                            >
+                                <strong>Upload Fee:</strong>
+                                <span class="fee-amount" id="uploadFee"
+                                    >0 MATIC</span
+                                >
+                            </div>
+                            <div style="font-size: 0.8rem; color: #666">
+                                💡 This fee covers permanent storage on Arweave
+                                via Irys testnet
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            id="uploadBtn"
+                            disabled
+                            style="width: 100%"
+                        >
+                            <svg
+                                class="btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                />
+                                <polyline points="7,10 12,15 17,10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Select Image First
+                        </button>
+                    </form>
+
+                    <div class="loading hidden" id="loadingUpload">
+                        <div class="spinner"></div>
+                        <div class="loading-text">Uploading to Irys...</div>
+                    </div>
+
+                    <div id="statusMessage"></div>
+                </section>
+
+                <section class="gallery-section">
+                    <h2 class="section-title">
+                        <span>🖼️</span>
+                        Recent Uploads
+                    </h2>
+                    <div class="gallery-grid" id="galleryGrid">
+                        <!-- Images will be loaded here -->
+                    </div>
+                    <div class="loading" id="loadingGallery">
+                        <div class="spinner"></div>
+                        <div class="loading-text">Loading images...</div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer">
+                <div class="footer-links">
+                    <a
+                        href="https://x.com/PixIrys"
+                        target="_blank"
+                        class="footer-link"
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            style="vertical-align: middle; margin-right: 8px"
+                        >
+                            <path
+                                d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932L18.901 1.153ZM17.61 20.644h2.039L6.486 3.24H4.298L17.61 20.644Z"
+                            />
+                        </svg>
+                        Follow @PixIrys
+                    </a>
+                </div>
+                <div
+                    class="built-by"
+                    onclick="window.open('https://x.com/Lucifero_mf', '_blank')"
+                >
+                    Built with ❤️ by @Lucifero_mf
+                </div>
+            </footer>
+        </div>
+
+        <!-- Wallet Connect Modal -->
+        <div id="walletModal" class="modal-overlay">
+            <div class="wallet-modal">
+                <button class="close-modal" id="closeWalletModal">
+                    &times;
+                </button>
+                <div class="modal-header">
+                    <h2 class="modal-title">Connect Wallet</h2>
+                    <p class="modal-subtitle">
+                        Choose your preferred wallet to connect to PixIrys
+                    </p>
+                </div>
+                <div class="wallet-options">
+                    <div class="wallet-option" onclick="connectMetaMask()">
+                        <div
+                            class="wallet-icon"
+                            style="
+                                background: linear-gradient(
+                                    45deg,
+                                    #f6851b,
+                                    #e2761b
+                                );
+                            "
+                        >
+                            🦊
+                        </div>
+                        <div class="wallet-info-modal">
+                            <div class="wallet-name">MetaMask</div>
+                            <div class="wallet-description">
+                                Connect using browser extension
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wallet-option" onclick="connectWalletConnect()">
+                        <div
+                            class="wallet-icon"
+                            style="
+                                background: linear-gradient(
+                                    45deg,
+                                    #3b99fc,
+                                    #0f70d4
+                                );
+                            "
+                        >
+                            🔗
+                        </div>
+                        <div class="wallet-info-modal">
+                            <div class="wallet-name">WalletConnect</div>
+                            <div class="wallet-description">
+                                Scan QR code with your mobile wallet
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wallet-option" onclick="connectCoinbase()">
+                        <div
+                            class="wallet-icon"
+                            style="
+                                background: linear-gradient(
+                                    45deg,
+                                    #0052ff,
+                                    #0037a6
+                                );
+                            "
+                        >
+                            💰
+                        </div>
+                        <div class="wallet-info-modal">
+                            <div class="wallet-name">Coinbase Wallet</div>
+                            <div class="wallet-description">
+                                Connect using Coinbase Wallet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Detail Modal -->
+        <div id="imageModal" class="image-modal">
+            <div class="image-modal-content">
+                <button class="close-modal" id="closeImageModal">
+                    &times;
+                </button>
+                <div class="modal-image-container">
+                    <img id="modalImage" class="modal-image" alt="" />
+                </div>
+                <div class="metadata-section">
+                    <h3 class="metadata-title">Metadata & Details</h3>
+                    <div class="metadata-grid" id="metadataContainer">
+                        <!-- Metadata will be loaded here -->
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 20px">
+                        <button class="btn btn-secondary" id="downloadBtn">
+                            <svg
+                                class="btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                />
+                                <polyline points="7,10 12,15 17,10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Download
+                        </button>
+                        <button class="btn btn-primary" id="shareBtn">
+                            <svg
+                                class="btn-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                            >
+                                <circle cx="18" cy="5" r="3" />
+                                <circle cx="6" cy="12" r="3" />
+                                <circle cx="18" cy="19" r="3" />
+                                <line
+                                    x1="8.59"
+                                    y1="13.51"
+                                    x2="15.42"
+                                    y2="17.49"
+                                />
+                                <line
+                                    x1="15.41"
+                                    y1="6.51"
+                                    x2="8.59"
+                                    y2="10.49"
+                                />
+                            </svg>
+                            Share
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
